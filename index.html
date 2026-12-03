@@ -119,11 +119,20 @@ a {
 }
 
 /* Nút phát nhạc cố định góc trên phải */
-.music-toggle {
+.page-controls {
   position: fixed;
   top: 16px;
   right: 16px;
   z-index: 90;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.page-controls button {
+  pointer-events: auto;
+  font-size: 1.25rem;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -1388,6 +1397,8 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
   background: var(--color-white);
   border-radius: 20px 20px 0 0;
   padding: 22px 20px 28px;
+  max-height: 90vh;
+  overflow-y: auto;
   font-family: var(--font-sans);
   box-shadow: 0 -10px 30px rgba(32, 6, 12, 0.25);
 }
@@ -1421,12 +1432,6 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
   line-height: 1.55;
 }
 
-.gift-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
 .gift-box {
   background: var(--color-ivory);
   border: 1px solid var(--color-border);
@@ -1435,27 +1440,12 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
   text-align: center;
 }
 
-.gift-box__label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--color-burgundy);
-  margin-bottom: 8px;
-}
-
 .gift-box__qr {
-  width: 104px;
-  height: 104px;
+  width: min(100%, 288px);
+  aspect-ratio: 820 / 920;
   margin: 0 auto 10px;
-  border-radius: 8px;
-  border: 1.5px dashed var(--color-gold);
-  background: var(--color-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
+  /* Frame the bank's QR card within the original transfer image. */
+  background: white url("wedding-gift-qr.jpg") center 40% / 157.317% auto no-repeat;
 }
 
 .gift-box__name {
@@ -1903,7 +1893,7 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
     border: 1px solid rgba(198, 161, 91, 0.25);
   }
 
-  .music-toggle {
+  .page-controls {
     top: 24px;
     right: max(24px, calc(50% - 296px));
   }
@@ -1919,7 +1909,7 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
     max-width: 430px;
   }
 
-  .music-toggle {
+  .page-controls {
     right: max(32px, calc(50% - 310px));
   }
 
@@ -1938,6 +1928,24 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
   }
 }
 
+.scroll-toggle[aria-pressed="true"] .start-icon,
+.scroll-toggle[aria-pressed="false"] .pause-icon { display: none; }
+.rsvp-card.is-highlighted {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+}
+.music-status {
+  position: absolute;
+  top: 0;
+  right: 52px;
+  width: min(220px, 65vw);
+  background: white;
+  color: var(--color-burgundy);
+  border-radius: 10px;
+  font: 0.85rem/1.5 var(--font-sans);
+  box-shadow: 0 4px 18px #0002;
+}
+.music-status:not(:empty) { padding: 8px 12px; }
 </style>
 </head>
 <body>
@@ -1945,6 +1953,7 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <div class="ambient-petals" id="ambientPetals" aria-hidden="true"></div>
   <!-- Nút bật/tắt nhạc cố định góc trên bên phải -->
+  <div class="page-controls">
   <button
     type="button"
     id="musicToggle"
@@ -1960,6 +1969,16 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     </span>
   </button>
+
+  <span class="music-status" id="musicStatus" role="status"></span>
+  <button type="button" class="scroll-toggle" id="scrollToggle" aria-pressed="false"
+    aria-label="Tự động cuộn thiệp" title="Tự động cuộn thiệp" data-i18n-title="scrollTour" data-i18n-aria-label="scrollTour">
+    <span class="start-icon" aria-hidden="true">↓</span><span class="pause-icon" aria-hidden="true">Ⅱ</span>
+  </button>
+  <button type="button" id="jumpTop" aria-label="Về đầu thiệp" title="Về đầu thiệp" data-i18n-title="jumpTop" data-i18n-aria-label="jumpTop">
+    <span aria-hidden="true">↑</span>
+  </button>
+  </div>
 
   <!-- Nhãn dọc bên mép phải (tùy biến cho SunPrime) -->
   <div class="side-credit" aria-hidden="true">SUNPRIME WEDDING &bull; 221 PRE</div>
@@ -2469,22 +2488,12 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
         <h3 id="giftModalTitle" class="gift-modal__title" data-i18n="gifts">Quà Tặng Mừng Cưới</h3>
         <button type="button" class="gift-modal__close" data-close-gift aria-label="Đóng" data-i18n-aria-label="close">&times;</button>
       </div>
-      <p class="gift-modal__desc" data-i18n="giftDesc">Sự hiện diện của Quý Khách là món quà trân quý nhất. Nếu ở xa không thể tham dự, Quý Khách có thể gửi lời chúc phúc tới gia đình chúng tôi qua thông tin dưới đây.</p>
-      <div class="gift-grid">
-        <div class="gift-box">
-          <p class="gift-box__label" data-i18n="giftGroom">MỪNG CƯỚI CHÚ RỂ</p>
-          <div class="gift-box__qr" aria-label="Khung đặt mã QR Nhà Trai" data-i18n-aria-label="groomQr"><span data-i18n="qr">Mã QR</span><br><span data-i18n="groomFamily">NHÀ TRAI</span></div>
-          <p class="gift-box__name">NGUYỄN JU WON</p>
-          <p class="gift-box__bank" data-i18n="bankGroom">Ngân hàng • [Số tài khoản Chú Rể]</p>
-          <button type="button" class="gift-copy-btn" data-copy="00110022122026" data-i18n="copy">Sao chép STK</button>
-        </div>
-        <div class="gift-box">
-          <p class="gift-box__label" data-i18n="giftBride">MỪNG CƯỚI CÔ DÂU</p>
-          <div class="gift-box__qr" aria-label="Khung đặt mã QR Nhà Gái" data-i18n-aria-label="brideQr"><span data-i18n="qr">Mã QR</span><br><span data-i18n="brideFamily">NHÀ GÁI</span></div>
-          <p class="gift-box__name">NGUYỄN TRÀ MY</p>
-          <p class="gift-box__bank" data-i18n="bankBride">Ngân hàng • [Số tài khoản Cô Dâu]</p>
-          <button type="button" class="gift-copy-btn" data-copy="19032312202688" data-i18n="copy">Sao chép STK</button>
-        </div>
+      <p class="gift-modal__desc" data-i18n="giftDesc">Gia đình xin nhận tiền mừng cho cả hai vợ chồng qua tài khoản của cô dâu Trà My.</p>
+      <div class="gift-box">
+        <div class="gift-box__qr" role="img" aria-label="Mã VietQR tài khoản cô dâu tại Techcombank" data-i18n-aria-label="giftQr"></div>
+        <p class="gift-box__name">NHU THI TRA MY</p>
+        <p class="gift-box__bank">Techcombank · <span id="giftAccountNumber">8851499999</span></p>
+        <button type="button" class="gift-copy-btn" data-i18n="copy">Sao chép STK</button>
       </div>
     </div>
   </div>
@@ -2624,117 +2633,42 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 })();
 
 /* === music.js === */
-/**
- * music.js – Trình phát nhạc nền không tự động phát trước tương tác người dùng.
- * Ưu tiên file assets/audio/wedding-music.mp3 nếu có; nếu chưa có file MP3,
- * phát giai điệu hòa âm piano/harp êm dịu tạo bằng Web Audio API để kiểm thử ngay.
- */
-(function () {
-  "use strict";
-
-  const AUDIO_SRC = "assets/audio/wedding-music.mp3";
-
-  function initMusicPlayer() {
-    const toggleBtn = document.getElementById("musicToggle");
-    if (!toggleBtn) return;
-
-    let isPlaying = false;
-    let audioEl = null;
-    let audioCtx = null;
-    let synthTimer = null;
-
-    // Vòng hòa âm lãng mạn nhẹ nhàng (C major / G major / Am / F) khi chạy offline chưa có MP3
-    const chordNotes = [
-      [261.63, 329.63, 392.0, 523.25],
-      [196.0, 246.94, 293.66, 392.0],
-      [220.0, 261.63, 329.63, 440.0],
-      [174.61, 220.0, 261.63, 349.23]
-    ];
-    let chordIdx = 0;
-
-    function playSynthChord() {
-      if (!audioCtx || !isPlaying) return;
-      const now = audioCtx.currentTime;
-      const notes = chordNotes[chordIdx % chordNotes.length];
-      chordIdx += 1;
-
-      notes.forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now + i * 0.16);
-
-        gain.gain.setValueAtTime(0.0001, now + i * 0.16);
-        gain.gain.exponentialRampToValueAtTime(0.035, now + i * 0.16 + 0.12);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 2.4);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.16);
-        osc.stop(now + i * 0.16 + 2.5);
-      });
-    }
-
-    function startSynthFallback() {
-      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextCtor) return;
-      if (!audioCtx) audioCtx = new AudioContextCtor();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      playSynthChord();
-      synthTimer = window.setInterval(playSynthChord, 2600);
-    }
-
-    function stopSynthFallback() {
-      if (synthTimer) {
-        window.clearInterval(synthTimer);
-        synthTimer = null;
-      }
-    }
-
-    function setPlayingState(playing) {
-      isPlaying = playing;
-      toggleBtn.classList.toggle("is-playing", playing);
-      toggleBtn.setAttribute("aria-pressed", String(playing));
-    }
-
-    function startPlayback() {
-      if (!audioEl) {
-        audioEl = new Audio(AUDIO_SRC);
-        audioEl.loop = true;
-        audioEl.volume = 0.55;
-      }
-
-      audioEl
-        .play()
-        .then(() => {
-          setPlayingState(true);
-        })
-        .catch(() => {
-          // Chưa có file MP3 thật -> chuyển mượt sang giai điệu Web Audio nhẹ nhàng
-          setPlayingState(true);
-          startSynthFallback();
-        });
-    }
-
-    function stopPlayback() {
-      setPlayingState(false);
-      if (audioEl) {
-        audioEl.pause();
-      }
-      stopSynthFallback();
-    }
-
-    toggleBtn.addEventListener("click", () => {
-      if (isPlaying) {
-        stopPlayback();
-      } else {
-        startPlayback();
-      }
-    });
+document.addEventListener("DOMContentLoaded", () => {
+  const button = document.getElementById("musicToggle");
+  const status = document.getElementById("musicStatus");
+  const audio = new Audio();
+  audio.preload = "none";
+  audio.src = "assets/audio/911-i-do.mp3";
+  audio.loop = true;
+  audio.volume = 0.55;
+  let noticeTimer;
+  function updateButton() {
+    button.classList.toggle("is-playing", !audio.paused);
+    button.setAttribute("aria-pressed", String(!audio.paused));
   }
-
-  document.addEventListener("DOMContentLoaded", initMusicPlayer);
-})();
+  audio.addEventListener("playing", updateButton);
+  audio.addEventListener("pause", updateButton);
+  button.addEventListener("click", async () => {
+    clearTimeout(noticeTimer);
+    status.textContent = "";
+    delete status.dataset.i18n;
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    try {
+      await audio.play();
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      updateButton();
+      WeddingLanguage.write(status, "musicUnavailable");
+      noticeTimer = setTimeout(() => {
+        status.textContent = "";
+        delete status.dataset.i18n;
+      }, 4500);
+    }
+  });
+});
 
 /* === main.js === */
 /**
@@ -2978,7 +2912,7 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
       copyButtons.forEach((btn) => {
         btn.addEventListener("click", async () => {
           try {
-            await navigator.clipboard.writeText(btn.dataset.copy);
+            await navigator.clipboard.writeText(document.getElementById("giftAccountNumber").textContent);
             WeddingLanguage.write(btn, "copied");
           } catch {
             WeddingLanguage.write(btn, "copyFailed");
@@ -3012,6 +2946,72 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
   }
 
   /* 7. Thanh tiến trình đọc mượt ở mép trên */
+  function initAutoScroll() {
+    const toggle = document.getElementById("scrollToggle");
+    const topButton = document.getElementById("jumpTop");
+    const card = document.querySelector(".rsvp-card");
+    let frame = 0;
+    let y = 0;
+    let lastTime = 0;
+    let highlighted = false;
+    let holdUntil = 0;
+
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      toggle.setAttribute("aria-pressed", "false");
+      card.classList.remove("is-highlighted");
+    }
+
+    function step(now) {
+      const elapsed = Math.min(now - lastTime, 64);
+      lastTime = now;
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      if (!highlighted && card.getBoundingClientRect().top <= window.innerHeight * 0.22) {
+        highlighted = true;
+        holdUntil = now + 4000;
+        card.classList.add("is-highlighted");
+      }
+      if (now >= holdUntil) {
+        y = Math.min(end, y + elapsed * 0.055);
+        window.scrollTo({ top: y, behavior: "instant" });
+        if (y >= end) {
+          stop();
+          return;
+        }
+      }
+      frame = requestAnimationFrame(step);
+    }
+
+    toggle.addEventListener("click", () => {
+      if (frame) {
+        stop();
+        return;
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+      y = 0;
+      highlighted = false;
+      holdUntil = 0;
+      lastTime = performance.now();
+      toggle.setAttribute("aria-pressed", "true");
+      frame = requestAnimationFrame(step);
+    });
+    topButton.addEventListener("click", () => {
+      stop();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    window.addEventListener("wheel", stop, { passive: true });
+    document.addEventListener("pointerdown", event => {
+      if (frame && !toggle.contains(event.target)) stop();
+    });
+    document.addEventListener("keydown", event => {
+      if (frame && !(toggle.contains(event.target) && ["Enter", " "].includes(event.key))) stop();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+    });
+  }
+
   function initScrollProgress() {
     const bar = document.getElementById("scrollProgress");
     if (!bar) return;
@@ -3034,6 +3034,7 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
     initFloatingDock();
     initAmbientPetals();
     initScrollProgress();
+    initAutoScroll();
   });
 })();
 
