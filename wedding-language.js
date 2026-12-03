@@ -3,6 +3,12 @@ const WeddingLanguage = (() => {
   "use strict";
   const languages = ["vi", "en", "ko"];
   const messages = {
+    ceremonyRsvp: ["12/12 · Lễ thành hôn tại Hưng Yên","12 Dec · Wedding ceremony in Hưng Yên","12월 12일 · 흥옌(Hưng Yên) 결혼식"],
+    receptionRsvp: ["20/12 · Tiệc cưới tại Đà Nẵng","20 Dec · Wedding reception in Đà Nẵng","12월 20일 · 다낭 피로연"],
+    eventChoice: ["Chọn phản hồi","Select your response","참석 여부를 선택해 주세요"],
+    notAttending: ["Không tham dự","Not attending","불참"],
+    bothRequired: ["Vui lòng chọn số người hoặc “Không tham dự” cho từng buổi.","For each event, choose a guest count or “Not attending”.","두 행사 각각 참석 인원 또는 ‘불참’을 선택해 주세요."],
+    eventsSaved: ["Cảm ơn {name}! Gia đình đã ghi nhận số khách: Hưng Yên (12/12) – {ceremony} người, Đà Nẵng (20/12) – {reception} người.","Thank you, {name}! Your guest counts are saved: Hưng Yên (12 Dec) – {ceremony}, Đà Nẵng (20 Dec) – {reception}.","{name}님, 감사합니다! 흥옌(12월 12일) {ceremony}명, 다낭(12월 20일) {reception}명으로 접수했습니다."],
     ceremonyDate: ["12.12.2026", "12 Dec 2026", "2026년 12월 12일"],
     receptionDate: ["20.12.2026", "20 Dec 2026", "2026년 12월 20일"],
     rsvpShort: ["Phản hồi", "RSVP", "응답"],

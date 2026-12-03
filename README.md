@@ -12,7 +12,7 @@ Sheet nhận dữ liệu: https://docs.google.com/spreadsheets/d/1Qd5rSELk8aAlZc
 4. Điền URL đó vào `window.WEDDING_RSVP_URL` trong `rsvp-config.js`. URL Sheet và URL `/dev` không dùng để nhận form. Nếu tài khoản công ty không cho phép Anyone, cần chủ tài khoản bật quyền này hoặc triển khai bằng tài khoản phù hợp.
 5. Tải lại thiệp, gửi một phản hồi thử. Kiểm tra tab **RSVP** xuất hiện một dòng tương ứng. Thử cả tham dự và không tham dự. Khi đã cấu hình, đưa `index.html`, `rsvp-api.js`, `rsvp-config.js` lên cùng website.
 
-Các cột: thời gian Việt Nam, họ tên, trạng thái tham dự, số người, lời nhắn và mã phản hồi. Trường **5+** giữ nguyên nghĩa “từ 5 người trở lên”; khách không tham dự được ghi **0** người.
+Mỗi khách gửi một phản hồi cho cả hai buổi. Cột G ghi số người dự lễ ngày 12/12 tại Hưng Yên, cột H ghi số người dự tiệc ngày 20/12 tại Đà Nẵng. Cột D giữ số người từ form cũ. Khi nâng cấp tab RSVP cũ, chạy lại `setup` để thêm hai tiêu đề, rồi triển khai phiên bản Apps Script mới. Các dòng cũ để trống G/H vì chưa rõ khách dự buổi nào. Trường **5+** giữ nguyên nghĩa “từ 5 người trở lên”; khách không tham dự được ghi **0** người.
 
 Sheet vẫn để riêng tư. Web app chỉ nhận phản hồi và có endpoint GET kiểm tra hoạt động, không cung cấp danh sách khách. Không đặt OAuth token, mật khẩu hoặc khóa tài khoản Google vào JavaScript phía khách.
 

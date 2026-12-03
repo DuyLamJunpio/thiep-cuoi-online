@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, "..");
 const backendCode = fs.readFileSync(path.join(root, "google-apps-script", "Code.gs"), "utf8");
 const clientCode = fs.readFileSync(path.join(root, "rsvp-api.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const headers = ["Thời gian gửi", "Họ và tên", "Tham dự", "Số người", "Lời nhắn", "Mã phản hồi"];
+const headers = ["Thời gian gửi", "Họ và tên", "Tham dự", "Số người", "Lời nhắn", "Mã phản hồi", "Hưng Yên 12/12 – Số người", "Đà Nẵng 20/12 – Số người"];
 const valid = { submissionId: "a".repeat(32), guestName: "Nguyễn Văn A", attendance: "yes", guestCount: "2", guestMessage: "Chúc mừng hai bạn!" };
 
 function backend(options = {}) {
@@ -56,7 +56,7 @@ test("backend stores a valid attending reply and acknowledges the same ID", () =
   const api = backend();
   assert.deepEqual(api.post(valid), { ok: true, submissionId: valid.submissionId });
   assert.equal(api.rows.length, 2);
-  assert.deepEqual(Array.from(api.rows[1]), ["03/12/2026 10:00:00", valid.guestName, "Có tham dự", "2", valid.guestMessage, valid.submissionId]);
+  assert.deepEqual(Array.from(api.rows[1]), ["03/12/2026 10:00:00", valid.guestName, "Có tham dự", "2", valid.guestMessage, valid.submissionId, "", ""]);
   assert.equal(api.flushes(), 1);
   assert.equal(api.releases(), 1);
 });
@@ -141,4 +141,24 @@ test("client rejects missing configuration, server errors, bad JSON and mismatch
 
 test("all inline scripts still parse", () => {
   for (const script of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(script[1]);
+});
+
+test("each event records its own count, including single-event attendance and declining both", () => {
+  for (const [ceremonyCount, receptionCount] of [["2", "0"], ["0", "3"], ["5+", "2"], ["0", "0"]]) {
+    const api = backend();
+    const reply = { submissionId: valid.submissionId, guestName: valid.guestName, ceremonyCount, receptionCount };
+    assert.equal(api.post(reply).ok, true);
+    assert.equal(api.post(reply).ok, true);
+    assert.equal(api.rows.length, 2);
+    assert.deepEqual(Array.from(api.rows[1].slice(6)), [ceremonyCount, receptionCount]);
+    assert.equal(api.rows[1][3], "");
+  }
+});
+
+test("an incomplete event response cannot fall back to legacy attendance", () => {
+  for (const fields of [{ ceremonyCount: "1" }, { receptionCount: "0" }, { ceremonyCount: "0", receptionCount: "" }, { ceremonyCount: "6", receptionCount: "2" }]) {
+    const api = backend();
+    assert.equal(api.post({ ...valid, ...fields }).ok, false);
+    assert.equal(api.rows.length, 1);
+  }
 });

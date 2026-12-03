@@ -2320,22 +2320,24 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
              data-i18n-placeholder="nameHint">
           </div>
 
-          <fieldset class="form-group form-fieldset">
-            <legend class="form-label" data-i18n="attending">Bạn sẽ tham dự chứ?</legend>
-            <label class="radio-option">
-              <input type="radio" name="attendance" value="yes" checked>
-              <span data-i18n="yes">Có, tôi sẽ tham dự</span>
-            </label>
-            <label class="radio-option">
-              <input type="radio" name="attendance" value="no">
-              <span data-i18n="no">Tôi bận, rất tiếc không thể tham dự</span>
-            </label>
-          </fieldset>
+          <div class="form-group">
+            <label for="ceremonyCount" class="form-label" data-i18n="ceremonyRsvp">12/12 · Lễ thành hôn tại Hưng Yên</label>
+            <select id="ceremonyCount" name="ceremonyCount" class="form-select" required>
+              <option value="" disabled selected data-i18n="eventChoice">Chọn phản hồi</option>
+              <option value="0" data-i18n="notAttending">Không tham dự</option>
+              <option value="1" data-i18n="guest1">1 người</option>
+              <option value="2" data-i18n="guest2">2 người</option>
+              <option value="3" data-i18n="guest3">3 người</option>
+              <option value="4" data-i18n="guest4">4 người</option>
+              <option value="5+" data-i18n="many">Từ 5 người trở lên</option>
+            </select>
+          </div>
 
-          <div class="form-group" id="guestCountGroup">
-            <label for="guestCount" class="form-label" data-i18n="count">Số lượng người tham dự</label>
-            <select id="guestCount" name="guestCount" class="form-select" required>
-              <option value="" disabled selected data-i18n="chooseCount">Chọn số người tham dự</option>
+          <div class="form-group">
+            <label for="receptionCount" class="form-label" data-i18n="receptionRsvp">20/12 · Tiệc cưới tại Đà Nẵng</label>
+            <select id="receptionCount" name="receptionCount" class="form-select" required>
+              <option value="" disabled selected data-i18n="eventChoice">Chọn phản hồi</option>
+              <option value="0" data-i18n="notAttending">Không tham dự</option>
               <option value="1" data-i18n="guest1">1 người</option>
               <option value="2" data-i18n="guest2">2 người</option>
               <option value="3" data-i18n="guest3">3 người</option>
@@ -2799,8 +2801,8 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
   function initRsvpForm() {
     const form = document.getElementById("rsvpForm");
     const nameInput = document.getElementById("guestName");
-    const countGroup = document.getElementById("guestCountGroup");
-    const countSelect = document.getElementById("guestCount");
+    const ceremony = form.elements.ceremonyCount;
+    const reception = form.elements.receptionCount;
     const messageInput = document.getElementById("guestMessage");
     const feedback = document.getElementById("rsvpFeedback");
     if (!form || !nameInput || !feedback) return;
@@ -2808,24 +2810,10 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
     let submitting = false;
     let pendingSubmission = null;
 
-    const radios = form.querySelectorAll('input[name="attendance"]');
-    function updateAttendance() {
-      const attending = form.querySelector('input[name="attendance"]:checked')?.value === "yes";
-      if (countGroup) countGroup.style.display = attending ? "flex" : "none";
-      if (countSelect) {
-        countSelect.required = attending;
-        countSelect.disabled = !attending;
-      }
-    }
-    radios.forEach((radio) => radio.addEventListener("change", updateAttendance));
-    updateAttendance();
-
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (submitting) return;
       const guestName = nameInput.value.trim();
-      const attendance = form.querySelector('input[name="attendance"]:checked')?.value || "yes";
-      const guestCount = countSelect ? countSelect.value : "";
       const guestMessage = messageInput ? messageInput.value.trim() : "";
 
       if (!guestName) {
@@ -2834,13 +2822,15 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
         return;
       }
 
-      if (attendance === "yes" && !["1", "2", "3", "4", "5+"].includes(guestCount)) {
-        WeddingLanguage.write(feedback, "countRequired");
-        countSelect?.focus();
-        return;
+      for (const select of [ceremony, reception]) {
+        if (!select.value) {
+          WeddingLanguage.write(feedback, "bothRequired");
+          select.focus();
+          return;
+        }
       }
 
-      const data = { guestName, attendance, guestCount: attendance === "yes" ? guestCount : "0", guestMessage };
+      const data = { guestName, ceremonyCount: ceremony.value, receptionCount: reception.value, guestMessage };
       const fingerprint = JSON.stringify(data);
       if (!pendingSubmission || pendingSubmission.fingerprint !== fingerprint) {
         const randomBytes = new Uint8Array(16);
@@ -2857,11 +2847,9 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
       WeddingLanguage.write(feedback, "pending");
       try {
         await window.WeddingRsvp.submit({ ...data, submissionId: pendingSubmission.submissionId });
-        if (attendance === "yes") {
-          WeddingLanguage.write(feedback, guestCount === "5+" ? "acceptedMany" : "accepted", { name: guestName, count: guestCount });
-        } else {
-          WeddingLanguage.write(feedback, "declined", { name: guestName });
-        }
+        WeddingLanguage.write(feedback, "eventsSaved", {
+          name: guestName, ceremony: data.ceremonyCount, reception: data.receptionCount
+        });
         if (guestMessage) pushWishBubble(`${guestName}: ${guestMessage}`);
         document.getElementById("heartBurstBtn")?.click();
         pendingSubmission = null;
@@ -2873,7 +2861,6 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
         controls.forEach(({ control, disabled }) => { control.disabled = disabled; });
         form.removeAttribute("aria-busy");
         if (submitButton) WeddingLanguage.write(submitButton, "submit");
-        updateAttendance();
       }
     });
   }
