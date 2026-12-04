@@ -1440,6 +1440,19 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
   text-align: center;
 }
 
+.section-gift {
+  padding: 8px var(--section-pad-x) var(--section-pad-y);
+  text-align: center;
+}
+
+.section-gift .gift-modal__title {
+  margin-bottom: 10px;
+}
+
+.section-gift .gift-box {
+  padding: 20px;
+}
+
 .gift-box__qr {
   width: min(100%, 288px);
   aspect-ratio: 820 / 920;
@@ -2383,6 +2396,17 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
       </div>
     </section>
 
+    <section class="section-gift reveal" id="gift" aria-labelledby="giftSectionTitle">
+      <h2 id="giftSectionTitle" class="gift-modal__title" data-i18n="gifts">Quà Tặng Mừng Cưới</h2>
+      <p class="gift-modal__desc" data-i18n="giftDesc">Gia đình xin nhận tiền mừng cho cả hai vợ chồng qua tài khoản của cô dâu Trà My.</p>
+      <div class="gift-box">
+        <div class="gift-box__qr" role="img" aria-label="Mã VietQR tài khoản cô dâu tại Techcombank" data-i18n-aria-label="giftQr"></div>
+        <p class="gift-box__name">NHU THI TRA MY</p>
+        <p class="gift-box__bank">Techcombank · 8851499999</p>
+        <button type="button" class="gift-copy-btn" data-i18n="copy">Sao chép STK</button>
+      </div>
+    </section>
+
     <!-- =====================================================
          SECTION 10: FOOTER (THANK YOU)
          ===================================================== -->
@@ -2642,13 +2666,21 @@ document.addEventListener("DOMContentLoaded", () => {
   audio.loop = true;
   audio.volume = 0.55;
   let noticeTimer;
+  let userChoseMusic = false;
   function updateButton() {
     button.classList.toggle("is-playing", !audio.paused);
     button.setAttribute("aria-pressed", String(!audio.paused));
   }
   audio.addEventListener("playing", updateButton);
   audio.addEventListener("pause", updateButton);
+  audio.play().catch(() => updateButton());
+  ["envelopeToggle", "envelopeReplayHint"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("click", () => {
+      if (!userChoseMusic && audio.paused) audio.play().catch(() => updateButton());
+    });
+  });
   button.addEventListener("click", async () => {
+    userChoseMusic = true;
     clearTimeout(noticeTimer);
     status.textContent = "";
     delete status.dataset.i18n;
@@ -2892,7 +2924,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Modal Quà Tặng
     if (giftBtn && giftModal) {
       const closeTriggers = giftModal.querySelectorAll("[data-close-gift]");
-      const copyButtons = giftModal.querySelectorAll(".gift-copy-btn");
+      const copyButtons = document.querySelectorAll(".gift-copy-btn");
 
       giftBtn.addEventListener("click", () => {
         giftModal.hidden = false;
