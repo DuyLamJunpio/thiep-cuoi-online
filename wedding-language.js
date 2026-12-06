@@ -107,7 +107,7 @@ const WeddingLanguage = (() => {
     wish: ["Lời chúc: {text}","Wedding wish: {text}","축하 메시지: {text}"],
     sample1: ["Hà: Chúc hai bạn trăm năm hạnh phúc!","Hà: Wishing you both a lifetime of happiness!","Hà: 두 분 오래오래 행복하세요!"],
     sample2: ["Huy: Chúc mừng đám cưới Ju Won & Trà My ❤️","Huy: Happy wedding day, Ju Won & Trà My ❤️","Huy: Ju Won & Trà My, 결혼을 축하해요 ❤️"],
-    pageTitle: ["Thiệp cưới Ju Won & Trà My","Ju Won & Trà My’s wedding invitation","Ju Won & Trà My의 청첩장"],
+    pageTitle: ["Thiệp cưới Ju Won & Trà My – 12.12.2026","Ju Won & Trà My’s wedding invitation – 12 Dec 2026","Ju Won & Trà My의 청첩장 – 2026년 12월 12일"],
     albumPhoto1: ["Ảnh cưới album 1","Wedding photo 1","웨딩 사진 1"],
     guest1: ["1 người","1 guest","1명"],
     storyPhoto1: ["Khoảnh khắc bên nhau 1","A moment together 1","함께한 순간 1"],
